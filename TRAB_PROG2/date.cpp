@@ -16,14 +16,36 @@ bool operator<(const Date& a, const Date& b) { // operador para retornar se é m
     return a.day < b.day;
 }
 
-int days_between(const Date& start, const Date& end) { //calcula o periodo, numero de dias de um dia a outro(alugar e devolver carro)
-    int days = (end.year - start.year) * 365 + (end.month - start.month) * 30 + (end.day - start.day);
-    return days > 0 ? days : 1;
+namespace {
+
+bool isLeapYear(int year) {
+    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
 }
 
-bool isValidDate(const Date& d, int currentYear) { //valida as datas
+int daysInMonth(int month, int year) {
+    const int lengths[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    return lengths[month - 1] + (month == 2 && isLeapYear(year));
+}
+
+int dayNumber(const Date& date) {
+    const int previousYear = date.year - 1;
+    int days = 365 * previousYear + previousYear / 4
+        - previousYear / 100 + previousYear / 400 + date.day;
+    for (int month = 1; month < date.month; ++month) {
+        days += daysInMonth(month, date.year);
+    }
+    return days;
+}
+
+}
+
+int days_between(const Date& start, const Date& end) {
+    const int days = dayNumber(end) - dayNumber(start);
+    return days == 0 ? 1 : days;
+}
+
+bool isValidDate(const Date& d, int currentYear) {
     if (d.year < 1900 || d.year > currentYear) return false;
     if (d.month < 1 || d.month > 12) return false;
-    if (d.day < 1 || d.day > 31) return false;
-    return true;
+    return d.day >= 1 && d.day <= daysInMonth(d.month, d.year);
 }

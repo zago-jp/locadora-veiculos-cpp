@@ -13,6 +13,8 @@ jobs:
         env:
           TERM: xterm
         run: |
+          g++ -std=c++17 -I. date.cpp ../tests/date_test.cpp -o "$RUNNER_TEMP/locadora-datas"
+          "$RUNNER_TEMP/locadora-datas"
           g++ -std=c++17 *.cpp -o "$RUNNER_TEMP/locadora"
           ulimit -f 2048
           printf '%s\n' 3 1 100000 '' '' DEF4321 01/10/2025 '' '' '' 4 1 1850 03/10/2025 1 '' 0 |
