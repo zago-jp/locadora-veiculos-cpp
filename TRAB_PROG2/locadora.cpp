@@ -4,12 +4,7 @@
 Locadora::Locadora() : nextAluguelId(1), currentYear(2025), currentDate({3, 10, 2025}) {} //data atu;al setada manualmente, 
 // Atualizar para o dia atual
 
-Locadora::~Locadora() {
-    // Só limpa os vetores
-    clientes.clear();
-    carros.clear();
-    alugueis.clear();
-}
+
 
 // Verifica se já existe um CPF no vector, se sim deleta o novo objeto e retorna nada;
 // se não existe ainda, adiciona no final com push_back
@@ -130,13 +125,11 @@ void Locadora::devolverCarro(int aluguelId, double novaKm, const Date& end) {
         return;
     }
 
-    int days = days_between(aluguel->getStart(), end);
-    double valor = aluguel->calculaValorAluguel(*cliente, *car, days, currentYear);
-
-    aluguel->setValor(valor);
-    aluguel->setEnd(end);   // <- agora marca como devolvido
-    car->setKm(novaKm);
-    car->setDisponivel(true);
+    if (!aluguel->encerrar(*cliente, *car, novaKm, end, currentYear)) {
+        std::cout << "Devolucao invalida.\n";
+        return;
+    }
+    const double valor = aluguel->getValor();
 
     std::cout << "Recibo: Valor total: R$" << valor 
               << ", Observacoes na locacao: " << aluguel->getObservacoesLocacao() << "\n";
@@ -150,7 +143,7 @@ void Locadora::devolverCarro(int aluguelId, double novaKm, const Date& end) {
         std::cin.clear();
         std::cin.ignore(10000, '\n');
     } else if (pagar == 1) {
-        aluguel->setPago(true);
+        aluguel->pagar();
         std::cout << "Pagamento realizado.\n";
     } else {
         std::cout << "Divida registrada.\n";
@@ -176,13 +169,13 @@ void Locadora::pagarAluguel(int aluguelId) {
         return;
     }
 
-    aluguel->setPago(true);
+    aluguel->pagar();
 
     Cliente* c = findClienteById(aluguel->getClientId());
     std::cout << "Recibo: \nCliente: " << c->getNome() << ", Documento: " << c->getDoc()
                              << ", Placa: " << aluguel->getCarroPlaca() << ", Valor pago: R$" << aluguel->getValor() << "REAIS"
                              << "\nInicio: " << aluguel->getStart().day << "/" << aluguel->getStart().month << "/" << aluguel->getStart().year
-                             << " - Inicio: " << aluguel->getEnd().day << "/" << aluguel->getEnd().month << "/" << aluguel->getEnd().year << ".";
+                             << " - Fim: " << aluguel->getEnd().day << "/" << aluguel->getEnd().month << "/" << aluguel->getEnd().year << ".";
                              
 }
 

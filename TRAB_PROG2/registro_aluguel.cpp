@@ -17,3 +17,25 @@ double RegistroAluguel::calculaValorAluguel(const Cliente& client, const Carro& 
                                                                    // Pessoa juridica esta com 0. 
     return diaria * days * (1.0 - desconto); //calculo final
 }
+
+#include <cmath>
+
+bool RegistroAluguel::encerrar(const Cliente& cliente, Carro& carro, double km,
+                                const Date& fim, int ano) {
+    if (end.year != 0 || cliente.getId() != clientId || carro.getPlaca() != carroPlaca ||
+        !std::isfinite(km) || km < carro.getKm() || km < 0 ||
+        !isValidDate(start, ano) || !isValidDate(fim, ano) || fim < start) {
+        return false;
+    }
+    valor = calculaValorAluguel(cliente, carro, days_between(start, fim), ano);
+    end = fim;
+    carro.setKm(km);
+    carro.setDisponivel(true);
+    return true;
+}
+
+bool RegistroAluguel::pagar() {
+    if (pago || end.year == 0) return false;
+    pago = true;
+    return true;
+}

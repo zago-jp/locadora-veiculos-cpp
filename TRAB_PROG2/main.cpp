@@ -1,4 +1,5 @@
 #include <iostream>
+#include <memory>
 #include <cstdlib>   // para system() windows
 #include "locadora.hpp"
 #include "pessoa_fisica.hpp"
@@ -38,12 +39,11 @@ void limparEntrada() {
 //std::.ignore(100, \n) limpa o buffer com ate 100 caracteres errados ou não, ou ao pressionar o \n
 
 
-// criação de vectors de ponteiros usados durante a execussão do programa para deletar depois
-std::vector<Cliente*> clientesCriados;
-std::vector<Carro*> carrosCriados;
-std::vector<RegistroAluguel*> alugueisCriados;
-
 int main() {
+    // O menu é dono dos objetos. Locadora apenas consulta seus endereços.
+    std::vector<std::unique_ptr<Cliente>> clientesCriados;
+    std::vector<std::unique_ptr<Carro>> carrosCriados;
+    std::vector<std::unique_ptr<RegistroAluguel>> alugueisCriados;
     Locadora locadora; 
     int opcao;
 
@@ -51,33 +51,33 @@ int main() {
     // Criando carros
     Carro* carro = new Carro("DEF4321", 2022, 350.00, "Toyota Corolla", 1800.0, true, "Bom estado");
     locadora.addCarro(carro);
-    carrosCriados.push_back(carro);
+    carrosCriados.emplace_back(carro);
 
     Carro* carro4 = new Carro("GHI8765", 2024, 500.00, "Honda HR-V", 1500.0, true, "Novo");
     locadora.addCarro(carro4);
-    carrosCriados.push_back(carro4);
+    carrosCriados.emplace_back(carro4);
 
     Carro* carro5 = new Carro("JKL1122", 2021, 250.00, "Ford Ka", 1200.0, false, "Usado");
     locadora.addCarro(carro5);
-    carrosCriados.push_back(carro5);
+    carrosCriados.emplace_back(carro5);
 
     // Criando clientes pessoa física 
     PessoaFisica* pf1 = new PessoaFisica("12345678901", "Maria Silva", "Bairro Centro", "66991234567", 5); 
     locadora.addCliente(pf1);
-    clientesCriados.push_back(pf1);
+    clientesCriados.emplace_back(pf1);
 
     PessoaFisica* pf2 = new PessoaFisica("98765432100", "Carlos Souza", "Bairro Jardim", "66999887766", 3); 
     locadora.addCliente(pf2);
-    clientesCriados.push_back(pf2);
+    clientesCriados.emplace_back(pf2);
 
     PessoaFisica* pf3 = new PessoaFisica("11223344556", "Linderson", "Bairro Vila Nova", "66995566778", 0);
     locadora.addCliente(pf3);
-    clientesCriados.push_back(pf3);
+    clientesCriados.emplace_back(pf3);
 
     // Criando cliente pessoa jurídica (sem nível de relacionamento)
     PessoaJuridica* pj1 = new PessoaJuridica("12345678000199", "Tech Solutions Ltda", "Av. Principal, 1000", "66991122334");
     locadora.addCliente(pj1);
-    clientesCriados.push_back(pj1);
+    clientesCriados.emplace_back(pj1);
 
     
 
@@ -154,12 +154,12 @@ int main() {
 
                 PessoaFisica* pf = new PessoaFisica(doc, nome, endereco, telefone, nivel);
                 locadora.addCliente(pf);
-                clientesCriados.push_back(pf);
+                clientesCriados.emplace_back(pf);
                 std::cout << "Cliente cadastrado com ID: " << pf->getId() << "\n";
             } else {
                 PessoaJuridica* pj = new PessoaJuridica(doc, nome, endereco, telefone);
                 locadora.addCliente(pj);
-                clientesCriados.push_back(pj);
+                clientesCriados.emplace_back(pj);
                 std::cout << "Cliente cadastrado com ID: " << pj->getId() << "\n";
             }
         } else if (opcao == 2) { //cadastro carro
@@ -214,7 +214,7 @@ int main() {
             std::getline(std::cin, observacoes);
             Carro* car = new Carro(placa, ano, valor, modelo, km, true, observacoes);
             locadora.addCarro(car);
-            carrosCriados.push_back(car);
+            carrosCriados.emplace_back(car);
             std::cout << "Carro cadastrado.\n";
 
         } else if (opcao == 3) { //alugar carro
@@ -317,7 +317,7 @@ int main() {
                             novoCliente = new PessoaJuridica(doc, nome, endereco, telefone);
                         }
                         locadora.addCliente(novoCliente);
-                        clientesCriados.push_back(novoCliente);
+                        clientesCriados.emplace_back(novoCliente);
                         clientID = novoCliente->getId(); // id gerado internamente
                         std::cout << "Cliente cadastrado com ID: " << clientID << "\n";
 
@@ -355,7 +355,7 @@ int main() {
                     RegistroAluguel* aluguel = new RegistroAluguel(locadora.getNextAluguelId(), clientID, placa, start, obs);
 
                     locadora.addAluguel(aluguel);
-                    alugueisCriados.push_back(aluguel);
+                    alugueisCriados.emplace_back(aluguel);
 
                     std::cout << "Aluguel registrado com ID: " << aluguel->getId() << "\n";
 
@@ -441,7 +441,7 @@ int main() {
 
                             novoCliente = new PessoaFisica(doc, nome, endereco, telefone, nivel);
                             locadora.addCliente(novoCliente);
-                            clientesCriados.push_back(novoCliente);
+                            clientesCriados.emplace_back(novoCliente);
                             clientID = novoCliente->getId();
                             std::cout << "Cliente cadastrado com ID: " << clientID << "\n";
 
@@ -481,7 +481,7 @@ int main() {
                         RegistroAluguel* aluguel = new RegistroAluguel(locadora.getNextAluguelId(), clientID, placa, start, obs);
 
                         locadora.addAluguel(aluguel);
-                        alugueisCriados.push_back(aluguel);
+                        alugueisCriados.emplace_back(aluguel);
 
                         std::cout << "Aluguel registrado com ID: " << aluguel->getId() << "\n";
                         std::cin.ignore(10000, '\n'); 
@@ -540,7 +540,7 @@ int main() {
                             }
                             Cliente* novoCliente = new PessoaJuridica(doc, nome, endereco, telefone);
                             locadora.addCliente(novoCliente);
-                            clientesCriados.push_back(novoCliente);
+                            clientesCriados.emplace_back(novoCliente);
                             clientID = novoCliente->getId();
                             std::cout << "Cliente cadastrado com ID: " << clientID << "\n";
 
@@ -580,7 +580,7 @@ int main() {
                         RegistroAluguel* aluguel = new RegistroAluguel(locadora.getNextAluguelId(), clientID, placa, start, obs);
 
                         locadora.addAluguel(aluguel);
-                        alugueisCriados.push_back(aluguel);
+                        alugueisCriados.emplace_back(aluguel);
 
                         std::cout << "Aluguel registrado com ID: " << aluguel->getId() << "\n";
 
@@ -729,9 +729,6 @@ int main() {
         clearScreen();
     } while (opcao != 0); //LOPP PRINCIPAL
 
-    for (auto c : clientesCriados) delete c;
-    for (auto c : carrosCriados) delete c;
-    for (auto a : alugueisCriados) delete a;
 
     return 0;
 }

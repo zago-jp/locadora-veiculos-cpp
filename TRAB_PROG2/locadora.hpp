@@ -21,7 +21,7 @@ class Locadora {
         // Construtor e destrutor
         Locadora();                                 // Inicializa atributos (ex.: nextAluguelId, currentYear)
 
-        ~Locadora();                              // Libera memória alocada para clientes
+        ~Locadora() = default; // Referências não proprietárias.
 
         Locadora(const Locadora&) = delete;     // Impede cópia, tambem gera erro............
 
