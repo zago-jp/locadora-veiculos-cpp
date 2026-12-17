@@ -1,15 +1,11 @@
+#include <stdexcept>
 #include "locadora.hpp"
 #include <iostream>
 
 Locadora::Locadora() : nextAluguelId(1), currentYear(2025), currentDate({3, 10, 2025}) {} //data atu;al setada manualmente, 
 // Atualizar para o dia atual
 
-Locadora::~Locadora() {
-    // Só limpa os vetores
-    clientes.clear();
-    carros.clear();
-    alugueis.clear();
-}
+
 
 // Verifica se já existe um CPF no vector, se sim deleta o novo objeto e retorna nada;
 // se não existe ainda, adiciona no final com push_back
@@ -106,55 +102,30 @@ bool Locadora::alugarCarro(int clientId, const std::string& placa, const Date& s
 }
 
 // Devolve o carro alugado e calcula o valor
-void Locadora::devolverCarro(int aluguelId, double novaKm, const Date& end) {
+RegistroAluguel* Locadora::devolverCarro(int aluguelId, double novaKm, const Date& end) {
     RegistroAluguel* aluguel = findAluguelById(aluguelId);
     if (!aluguel || aluguel->getEnd().year != 0) {
-        std::cout << "Aluguel nao encontrado ou ja devolvido.\n";
-        return;
+        throw std::invalid_argument("Aluguel nao encontrado ou ja devolvido.\n");
     }
 
     Carro* car = findCarroByPlaca(aluguel->getCarroPlaca());
     if (!car || novaKm < 0 || novaKm < car->getKm()) {
-        std::cout << "Carro nao encontrado ou quilometragem invalida.\n";
-        return;
+        throw std::invalid_argument("Carro nao encontrado ou quilometragem invalida.\n");
     }
 
     if (!isValidDate(end, currentYear) || end < aluguel->getStart()) {
-        std::cout << "Data de devolucao invalida.\n";
-        return;
+        throw std::invalid_argument("Data de devolucao invalida.\n");
     }
 
     Cliente* cliente = findClienteById(aluguel->getClientId());
     if (!cliente) {
-        std::cout << "Cliente nao encontrado.\n";
-        return;
+        throw std::invalid_argument("Cliente nao encontrado.\n");
     }
 
-    int days = days_between(aluguel->getStart(), end);
-    double valor = aluguel->calculaValorAluguel(*cliente, *car, days, currentYear);
-
-    aluguel->setValor(valor);
-    aluguel->setEnd(end);   // <- agora marca como devolvido
-    car->setKm(novaKm);
-    car->setDisponivel(true);
-
-    std::cout << "Recibo: Valor total: R$" << valor 
-              << ", Observacoes na locacao: " << aluguel->getObservacoesLocacao() << "\n";
-
-    std::cout << "Deseja pagar agora? (1-Sim, 0-Nao): ";
-    int pagar;
-    std::cin >> pagar;
-
-    if (std::cin.fail() || (pagar != 0 && pagar != 1)) {
-        std::cout << "Opcao invalida. Divida registrada.\n";
-        std::cin.clear();
-        std::cin.ignore(10000, '\n');
-    } else if (pagar == 1) {
-        aluguel->setPago(true);
-        std::cout << "Pagamento realizado.\n";
-    } else {
-        std::cout << "Divida registrada.\n";
+    if (!aluguel->encerrar(*cliente, *car, novaKm, end, currentYear)) {
+        throw std::invalid_argument("Devolucao invalida.\n");
     }
+    return aluguel;
 }
 
 // Marca um aluguel como pago
@@ -176,13 +147,13 @@ void Locadora::pagarAluguel(int aluguelId) {
         return;
     }
 
-    aluguel->setPago(true);
+    aluguel->pagar();
 
     Cliente* c = findClienteById(aluguel->getClientId());
     std::cout << "Recibo: \nCliente: " << c->getNome() << ", Documento: " << c->getDoc()
                              << ", Placa: " << aluguel->getCarroPlaca() << ", Valor pago: R$" << aluguel->getValor() << "REAIS"
                              << "\nInicio: " << aluguel->getStart().day << "/" << aluguel->getStart().month << "/" << aluguel->getStart().year
-                             << " - Inicio: " << aluguel->getEnd().day << "/" << aluguel->getEnd().month << "/" << aluguel->getEnd().year << ".";
+                             << " - Fim: " << aluguel->getEnd().day << "/" << aluguel->getEnd().month << "/" << aluguel->getEnd().year << ".";
                              
 }
 

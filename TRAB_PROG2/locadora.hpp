@@ -21,7 +21,7 @@ class Locadora {
         // Construtor e destrutor
         Locadora();                                 // Inicializa atributos (ex.: nextAluguelId, currentYear)
 
-        ~Locadora();                              // Libera memória alocada para clientes
+        ~Locadora() = default; // Referências não proprietárias.
 
         Locadora(const Locadora&) = delete;     // Impede cópia, tambem gera erro............
 
@@ -46,7 +46,7 @@ class Locadora {
         // Relacionamento entre cliente e um carro como alugar, devolver e pagar--- no caso do aluguel vai apenas retornar uma validação
         bool alugarCarro(int clientId, const std::string& placa, const Date& start);  // Realiza aluguel
 
-        void devolverCarro(int aluguelId, double novaKm, const Date& end);           // Registra devolução
+        RegistroAluguel* devolverCarro(int aluguelId, double novaKm, const Date& end);           // Registra devolução
         void pagarAluguel(int aluguelId);                                           // Registra pagamento de aluguel
 
         // Relatórios da locadora

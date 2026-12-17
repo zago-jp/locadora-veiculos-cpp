@@ -46,7 +46,8 @@ class RegistroAluguel {
         bool isPago() const { return pago; }
         void setEnd(const Date& e) { end = e; }
         void setValor(double v) { valor = v; }
-        void setPago(bool p) { pago = p; }
+        bool encerrar(const Cliente& cliente, Carro& carro, double km, const Date& fim, int ano);
+        bool pagar();
 
         //METODOS
         double calculaValorAluguel(const Cliente& client, const Carro& car, int days, int current_year) const;
