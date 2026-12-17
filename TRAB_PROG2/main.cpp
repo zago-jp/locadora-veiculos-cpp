@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include <iostream>
 #include <memory>
 #include <cstdlib>   // para system() windows
@@ -39,6 +40,28 @@ void limparEntrada() {
 //std::.ignore(100, \n) limpa o buffer com ate 100 caracteres errados ou não, ou ao pressionar o \n
 
 
+static void oferecerPagamento(RegistroAluguel* aluguel) {
+    const double valor = aluguel->getValor();
+
+    std::cout << "Recibo: Valor total: R$" << valor 
+              << ", Observacoes na locacao: " << aluguel->getObservacoesLocacao() << "\n";
+
+    std::cout << "Deseja pagar agora? (1-Sim, 0-Nao): ";
+    int pagar;
+    std::cin >> pagar;
+
+    if (std::cin.fail() || (pagar != 0 && pagar != 1)) {
+        std::cout << "Opcao invalida. Divida registrada.\n";
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+    } else if (pagar == 1) {
+        aluguel->pagar();
+        std::cout << "Pagamento realizado.\n";
+    } else {
+        std::cout << "Divida registrada.\n";
+    }
+}
+
 int main() {
     // O menu é dono dos objetos. Locadora apenas consulta seus endereços.
     std::vector<std::unique_ptr<Cliente>> clientesCriados;
@@ -62,20 +85,21 @@ int main() {
     carrosCriados.emplace_back(carro5);
 
     // Criando clientes pessoa física 
-    PessoaFisica* pf1 = new PessoaFisica("12345678901", "Maria Silva", "Bairro Centro", "66991234567", 5); 
+    // Os documentos repetem um único dígito para não identificar pessoas.
+    PessoaFisica* pf1 = new PessoaFisica(std::string(11, '1'), "Cliente Teste 1", "Endereco de teste", std::string(11, '0'), 5); 
     locadora.addCliente(pf1);
     clientesCriados.emplace_back(pf1);
 
-    PessoaFisica* pf2 = new PessoaFisica("98765432100", "Carlos Souza", "Bairro Jardim", "66999887766", 3); 
+    PessoaFisica* pf2 = new PessoaFisica(std::string(11, '2'), "Cliente Teste 2", "Endereco de teste", std::string(11, '0'), 3); 
     locadora.addCliente(pf2);
     clientesCriados.emplace_back(pf2);
 
-    PessoaFisica* pf3 = new PessoaFisica("11223344556", "Linderson", "Bairro Vila Nova", "66995566778", 0);
+    PessoaFisica* pf3 = new PessoaFisica(std::string(11, '3'), "Cliente Teste 3", "Endereco de teste", std::string(11, '0'), 0);
     locadora.addCliente(pf3);
     clientesCriados.emplace_back(pf3);
 
     // Criando cliente pessoa jurídica (sem nível de relacionamento)
-    PessoaJuridica* pj1 = new PessoaJuridica("12345678000199", "Tech Solutions Ltda", "Av. Principal, 1000", "66991122334");
+    PessoaJuridica* pj1 = new PessoaJuridica(std::string(14, '4'), "Empresa Teste 4", "Endereco de teste", std::string(11, '0'));
     locadora.addCliente(pj1);
     clientesCriados.emplace_back(pj1);
 
@@ -619,7 +643,11 @@ int main() {
 
             std::cout << "Data Devolucao (DD/MM/YYYY): ";
             Date end = lerData();
-            locadora.devolverCarro(aluguelId, novaKm, end);
+            try {
+                oferecerPagamento(locadora.devolverCarro(aluguelId, novaKm, end));
+            } catch (const std::invalid_argument& erro) {
+                std::cout << erro.what();
+            }
 
         } else if (opcao == 5) { //pagar aluguel(divida)
             int aluguelId;

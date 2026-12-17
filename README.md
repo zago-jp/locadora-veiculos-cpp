@@ -52,3 +52,5 @@ Em uma sessão nova, use o primeiro cliente de exemplo (ID `100000`, nível 5) e
 ## Regras do recibo
 
 RegistroAluguel valida e encerra a locação sem ler o terminal. Só é possível pagar uma vez, depois de devolver. A regra histórica cobra uma diária para devolução no mesmo dia. O menu mantém os objetos vivos com unique_ptr e a locadora recebe referências não proprietárias. A CI testa datas, valores e a interação completa do menu.
+
+A oferta de pagamento está no menu. A devolução retorna o registro para emissão do recibo. Os clientes de demonstração têm documentos fictícios de dígitos repetidos. A pesquisa por ID continua começando em 100000.
